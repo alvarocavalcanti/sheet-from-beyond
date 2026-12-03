@@ -40,5 +40,8 @@
     "typescript": "^5.9.3",
     "vite": "^8.1.5",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }
