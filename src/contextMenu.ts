@@ -49,7 +49,7 @@ export function setupContextMenu() {
               };
             }
           });
-        } catch (error) {
+        } catch {
           OBR.notification.show("Invalid URL", "ERROR");
           return;
         }
