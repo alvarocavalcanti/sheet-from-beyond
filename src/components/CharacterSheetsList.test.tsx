@@ -10,7 +10,7 @@ vi.mock('@owlbear-rodeo/sdk', () => ({
     scene: {
       items: {
         onChange: vi.fn(),
-        getItems: (...args: any[]) => mockGetItems(...args),
+        getItems: (...args: unknown[]) => mockGetItems(...args),
       }
     },
     action: {
