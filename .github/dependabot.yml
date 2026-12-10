@@ -7,8 +7,6 @@ updates:
     open-pull-requests-limit: 5
     # Major upgrades blocked by peer conflicts — see #26.
     # Remove each entry as its migration lands; security updates are unaffected.
-    # Note: for 0.x packages Dependabot counts a 0.minor bump as semver-minor,
-    # so eslint-plugin-react-refresh needs the minor rule too (0.5.x requires ESLint 9+).
     ignore:
       - dependency-name: "react"
         update-types: ["version-update:semver-major"]
@@ -22,12 +20,6 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@testing-library/jest-dom"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "eslint"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "eslint-plugin-react-refresh"
-        update-types:
-          - "version-update:semver-major"
-          - "version-update:semver-minor"
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
     groups:

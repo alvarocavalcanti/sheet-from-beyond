@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { releaseHighlights, changelogUrl } from '../releaseNotes';
 import DonationButtons from './DonationButtons';
 
@@ -8,19 +8,11 @@ interface WhatsNewProps {
 }
 
 const WhatsNew: React.FC<WhatsNewProps> = ({ currentVersion, storageKey }) => {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    if (currentVersion === "unknown") return;
-
-    const lastSeenVersion = localStorage.getItem(storageKey);
-
-    if (lastSeenVersion !== currentVersion) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
-  }, [currentVersion, storageKey]);
+  // Derived on mount: the parent remounts this component (key={currentVersion})
+  // when the manifest version arrives, so no setState-in-effect is needed.
+  const [isVisible, setIsVisible] = useState(
+    () => currentVersion !== "unknown" && localStorage.getItem(storageKey) !== currentVersion
+  );
 
   const handleDismiss = () => {
     localStorage.setItem(storageKey, currentVersion);

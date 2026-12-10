@@ -22,6 +22,24 @@ interface AppProps {
   isModal?: boolean;
 }
 
+/**
+ * Reads the sheet the context menu queued in localStorage before opening the
+ * floating window. Called once, as the modal mounts a fresh App, so the sheet
+ * shows deterministically (no broadcast race).
+ */
+const readPendingSheet = (): string | null => {
+  const pendingKey = `${ID}/pendingSheet`;
+  try {
+    const raw = localStorage.getItem(pendingKey);
+    if (!raw) return null;
+    const { characterId } = JSON.parse(raw) as { characterId: string; sheetURL: string };
+    return characterId ?? null;
+  } catch {
+    // Ignore a malformed pending sheet; the Characters tab still works.
+    return null;
+  }
+};
+
 const App: React.FC<AppProps> = ({ isModal = false }) => {
   const [sceneReady, setSceneReady] = useState(false);
   const [displayMode, setDisplayMode] = useLocalStorage<"popup" | "panel" | "floating">(
@@ -37,7 +55,9 @@ const App: React.FC<AppProps> = ({ isModal = false }) => {
       localStorage.removeItem(`${ID}/inlineMode`);
     }
   }, [setDisplayMode]);
-  const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
+  const [activeSheetId, setActiveSheetId] = useState<string | null>(() =>
+    isModal ? readPendingSheet() : null
+  );
   const [activeTab, setActiveTab] = useState<string>("characters");
   const [colorMode, setColorMode] = useState<ColorMode>('dark');
   const { themeId, changeTheme } = useTheme(colorMode);
@@ -101,23 +121,11 @@ const App: React.FC<AppProps> = ({ isModal = false }) => {
     };
   }, [isModal]);
 
-  // The floating window is opened via OBR.modal, which mounts a fresh App.
-  // The context menu writes the requested sheet here before opening the
-  // modal, so the sheet shows deterministically (no broadcast race).
+  // The floating window is opened via OBR.modal, which mounts a fresh App and
+  // reads the queued sheet above. Clear the hand-off key once it is mounted.
   useEffect(() => {
     if (!isModal) return;
-    const pendingKey = `${ID}/pendingSheet`;
-    try {
-      const raw = localStorage.getItem(pendingKey);
-      if (raw) {
-        const { characterId } = JSON.parse(raw) as { characterId: string; sheetURL: string };
-        setActiveSheetId(characterId);
-        setActiveTab("characters");
-        localStorage.removeItem(pendingKey);
-      }
-    } catch {
-      // Ignore a malformed pending sheet; the Characters tab still works.
-    }
+    localStorage.removeItem(`${ID}/pendingSheet`);
   }, [isModal]);
 
   const handleOnChange = (newMode: "popup" | "panel" | "floating") => {
@@ -135,7 +143,11 @@ const App: React.FC<AppProps> = ({ isModal = false }) => {
   return sceneReady ? (
     <div className="p-4 min-h-screen">
       {!isModal && (
-        <WhatsNew currentVersion={version} storageKey="sheet-from-beyond-last-seen-version" />
+        <WhatsNew
+          key={version}
+          currentVersion={version}
+          storageKey="sheet-from-beyond-last-seen-version"
+        />
       )}
 
       <h1 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Sheet from Beyond</h1>
